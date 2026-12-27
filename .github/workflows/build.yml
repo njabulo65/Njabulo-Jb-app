@@ -6,6 +6,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Make app icon
+        run: |
+          RES=android/app/src/main/res
+          rm -rf $RES/mipmap-*
+          for item in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            name=${item%:*}
+            size=${item#*:}
+            mkdir -p $RES/mipmap-$name
+            convert icon.png -resize ${size}x${size} $RES/mipmap-$name/ic_launcher.png
+          done
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

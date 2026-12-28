@@ -40,7 +40,9 @@ class _DashboardState extends State<Dashboard> {
         onPageFinished: (url) => _ready(),
         onNavigationRequest: (request) {
           final uri = Uri.parse(request.url);
-          if (!request.isMainFrame || uri.host == _home.host) {
+          final isWeb = uri.scheme == 'http' || uri.scheme == 'https';
+          const outside = ['wa.me', 'api.whatsapp.com', 't.me'];
+          if (!request.isMainFrame || (isWeb && !outside.contains(uri.host))) {
             return NavigationDecision.navigate;
           }
           launchUrl(uri, mode: LaunchMode.externalApplication);

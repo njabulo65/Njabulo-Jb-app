@@ -20,16 +20,24 @@ class Dashboard extends StatefulWidget {
 class _DashboardState extends State<Dashboard> {
   static final Uri _home = Uri.parse('https://njabulo-ai.vercel.app');
   late final WebViewController _web;
-  int _progress = 0;
+  bool _loading = true;
   bool _failed = false;
+
+  void _ready() {
+    if (mounted && _loading) setState(() => _loading = false);
+  }
 
   @override
   void initState() {
     super.initState();
     _web = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setBackgroundColor(Colors.white)
       ..setNavigationDelegate(NavigationDelegate(
-        onProgress: (value) => setState(() => _progress = value),
+        onProgress: (value) {
+          if (value >= 85) _ready();
+        },
+        onPageFinished: (url) => _ready(),
         onNavigationRequest: (request) {
           final uri = Uri.parse(request.url);
           if (!request.isMainFrame || uri.host == _home.host) {
@@ -45,44 +53,110 @@ class _DashboardState extends State<Dashboard> {
       ..loadRequest(_home);
   }
 
+  void _retry() {
+    setState(() {
+      _failed = false;
+      _loading = true;
+    });
+    _web.loadRequest(_home);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, result) async {
-        if (didPop) return;
-        if (await _web.canGoBack()) {
-          await _web.goBack();
-        } else {
-          await SystemNavigator.pop();
-        }
-      },
-      child: Scaffold(
-        body: SafeArea(
-          child: _failed
-              ? Center(
-                  child: ElevatedButton(
-                    onPressed: () {
-                      setState(() => _failed = false);
-                      _web.loadRequest(_home);
-                    },
-                    child: const Text('No connection. Try again'),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.white),
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, result) async {
+          if (didPop) return;
+          if (await _web.canGoBack()) {
+            await _web.goBack();
+          } else {
+            await SystemNavigator.pop();
+          }
+        },
+        child: Scaffold(
+          backgroundColor: Colors.white,
+          body: SafeArea(
+            child: Stack(
+              children: [
+                WebViewWidget.fromPlatformCreationParams(
+                  params: AndroidWebViewWidgetCreationParams(
+                    controller: _web.platform,
+                    displayWithHybridComposition: true,
                   ),
-                )
-              : Stack(
-                  children: [
-                    WebViewWidget.fromPlatformCreationParams(
-                      params: AndroidWebViewWidgetCreationParams(
-                        controller: _web.platform,
-                        displayWithHybridComposition: true,
+                ),
+                if (_loading || _failed)
+                  Positioned.fill(
+                    child: ColoredBox(
+                      color: Colors.white,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset('icon.png', width: 130, height: 130),
+                          const SizedBox(height: 30),
+                          if (_failed)
+                            ElevatedButton(
+                              onPressed: _retry,
+                              child: const Text('No connection. Try again'),
+                            )
+                          else
+                            const LoadingDots(),
+                        ],
                       ),
                     ),
-                    if (_progress < 100)
-                      LinearProgressIndicator(value: _progress / 100),
-                  ],
-                ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
+    );
+  }
+}
+
+class LoadingDots extends StatefulWidget {
+  const LoadingDots({super.key});
+
+  @override
+  State<LoadingDots> createState() => _LoadingDotsState();
+}
+
+class _LoadingDotsState extends State<LoadingDots>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _anim = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1000),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _anim.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _anim,
+      builder: (context, child) {
+        final active = (_anim.value * 4).floor() % 4;
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: List.generate(
+            4,
+            (i) => Container(
+              width: 9,
+              height: 9,
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: i == active ? Colors.black87 : Colors.black26,
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

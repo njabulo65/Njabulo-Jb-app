@@ -92,18 +92,49 @@ class _DashboardState extends State<Dashboard> {
                   Positioned.fill(
                     child: ColoredBox(
                       color: Colors.white,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      child: Stack(
                         children: [
-                          Image.asset('icon.png', width: 130, height: 130),
-                          const SizedBox(height: 30),
-                          if (_failed)
-                            ElevatedButton(
-                              onPressed: _retry,
-                              child: const Text('No connection. Try again'),
-                            )
-                          else
-                            const LoadingDots(),
+                          Center(
+                            child: Container(
+                              width: 46,
+                              height: 46,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(color: Colors.black38),
+                              ),
+                              child: ClipOval(
+                                child: Image.asset('icon.png', fit: BoxFit.cover),
+                              ),
+                            ),
+                          ),
+                          Align(
+                            alignment: Alignment.bottomCenter,
+                            child: Padding(
+                              padding: const EdgeInsets.only(bottom: 60),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (_failed)
+                                    ElevatedButton(
+                                      onPressed: _retry,
+                                      child: const Text('No connection. Try again'),
+                                    )
+                                  else
+                                    const LoadingDots(),
+                                  const SizedBox(height: 30),
+                                  const Text('from',
+                                      style: TextStyle(
+                                          color: Colors.blueGrey, fontSize: 14)),
+                                  const SizedBox(height: 4),
+                                  const Text('Njabulo Jb AI',
+                                      style: TextStyle(
+                                          color: Colors.blue,
+                                          fontSize: 19,
+                                          fontWeight: FontWeight.bold)),
+                                ],
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -142,18 +173,18 @@ class _LoadingDotsState extends State<LoadingDots>
     return AnimatedBuilder(
       animation: _anim,
       builder: (context, child) {
-        final active = (_anim.value * 4).floor() % 4;
+        final active = (_anim.value * 5).floor() % 5;
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: List.generate(
-            4,
+            5,
             (i) => Container(
               width: 9,
               height: 9,
               margin: const EdgeInsets.symmetric(horizontal: 4),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: i == active ? Colors.black87 : Colors.black26,
+                color: i == active ? Colors.blue : Colors.blue.shade100,
               ),
             ),
           ),

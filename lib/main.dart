@@ -116,7 +116,7 @@ class _DashboardState extends State<Dashboard> {
                                       style: TextStyle(
                                           color: Colors.blueGrey, fontSize: 14)),
                                   const SizedBox(height: 4),
-                                  const Text('Njabulo Jb AI',
+                                  const Text('ɳʝαႦυʅσ ʝႦ',
                                       style: TextStyle(
                                           color: Colors.blue,
                                           fontSize: 19,

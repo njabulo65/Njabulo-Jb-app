@@ -95,17 +95,7 @@ class _DashboardState extends State<Dashboard> {
                       child: Stack(
                         children: [
                           Center(
-                            child: Container(
-                              width: 46,
-                              height: 46,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(color: Colors.black38),
-                              ),
-                              child: ClipOval(
-                                child: Image.asset('icon.png', fit: BoxFit.cover),
-                              ),
-                            ),
+                            child: Image.asset('icon.png', width: 140, height: 140),
                           ),
                           Align(
                             alignment: Alignment.bottomCenter,
